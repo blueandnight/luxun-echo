@@ -137,7 +137,16 @@
           "date": "1926-12-31",
           "text": "同月月底，鲁迅辞去厦门大学一切职务。"
         }
-      ]
+      ],
+      "zhihu_api": {
+        "capability": "知乎搜索 API",
+        "transport": "官方 zhihu-cli",
+        "query": "鲁迅 许广平 景宋 1926 厦门 通信",
+        "selected_materials": 1,
+        "generated_at": "2026-12-07",
+        "runtime": "precomputed",
+        "note": "Access Secret 仅保存在本地凭据管理器；页面不实时请求。"
+      }
     },
     {
       "date": "1926-12-31",
@@ -281,7 +290,16 @@
           "date": "1927-01-08",
           "text": "离开厦门前，鲁迅仍在鼓浪屿与厦大旧友往来。"
         }
-      ]
+      ],
+      "zhihu_api": {
+        "capability": "知乎搜索 API",
+        "transport": "官方 zhihu-cli",
+        "query": "鲁迅 辞去厦门大学职务 1926 林语堂",
+        "selected_materials": 2,
+        "generated_at": "2026-12-07",
+        "runtime": "precomputed",
+        "note": "Access Secret 仅保存在本地凭据管理器；页面不实时请求。"
+      }
     },
     {
       "date": "1927-01-08",
@@ -414,7 +432,16 @@
           "date": "1927-01-18",
           "text": "十天后，鲁迅抵达香港，随后转往广州。"
         }
-      ]
+      ],
+      "zhihu_api": {
+        "capability": "知乎搜索 API",
+        "transport": "官方 zhihu-cli",
+        "query": "鲁迅 厦门 顾颉刚 林语堂 1927 离开",
+        "selected_materials": 1,
+        "generated_at": "2026-12-07",
+        "runtime": "precomputed",
+        "note": "Access Secret 仅保存在本地凭据管理器；页面不实时请求。"
+      }
     },
     {
       "date": "1927-10-05",
@@ -558,7 +585,16 @@
           "date": "1927-12-31",
           "text": "这一年的最后一天，鲁迅又与上海文化圈聚在一起。"
         }
-      ]
+      ],
+      "zhihu_api": {
+        "capability": "知乎搜索 API",
+        "transport": "官方 zhihu-cli",
+        "query": "鲁迅 到上海 郁达夫 王映霞 内山书店 1927",
+        "selected_materials": 2,
+        "generated_at": "2026-12-07",
+        "runtime": "precomputed",
+        "note": "Access Secret 仅保存在本地凭据管理器；页面不实时请求。"
+      }
     },
     {
       "date": "1927-12-31",
@@ -709,7 +745,16 @@
           "date": "1926-12-06",
           "text": "从厦门的一封来信，到上海的一桌饭，这个时间窗恰好一年。"
         }
-      ]
+      ],
+      "zhihu_api": {
+        "capability": "知乎搜索 API",
+        "transport": "官方 zhihu-cli",
+        "query": "鲁迅 1927 上海 郁达夫 林语堂 李小峰",
+        "selected_materials": 2,
+        "generated_at": "2026-12-07",
+        "runtime": "precomputed",
+        "note": "Access Secret 仅保存在本地凭据管理器；页面不实时请求。"
+      }
     }
   ]
 }

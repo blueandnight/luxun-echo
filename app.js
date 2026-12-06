@@ -186,7 +186,7 @@
     const evidence = new Set();
     curated.echoes.forEach((echo) => echo.evidence.forEach((ev) => evidence.add(ev.id)));
     count.textContent = `${evidence.size} 个来源`;
-    note.textContent = "点开“证据”可查看来源。";
+    note.textContent = "点开证据可查看来源；知乎材料由搜索 API 预生成。";
 
     curated.echoes.forEach((echo) => {
       const row = document.createElement("article");
@@ -231,10 +231,17 @@
       echo.evidence.forEach((ev, index) => {
         const item = document.createElement("div");
         item.className = "evidence-item";
+        const typeLabel = ev.type === "知乎回答" ? "知乎回答 · 搜索 API" : ev.type;
+        const metaBits = [];
+        if (ev.meta?.author) metaBits.push(`作者 ${ev.meta.author}`);
+        if (ev.meta?.vote_up != null) metaBits.push(`赞同 ${ev.meta.vote_up}`);
+        if (ev.meta?.authority) metaBits.push(`权威等级 ${ev.meta.authority}`);
+        const metaHtml = metaBits.length ? `<span class="evidence-meta">${escapeHtml(metaBits.join(" · "))}</span>` : "";
         item.innerHTML =
-          `<span class="evidence-type">${escapeHtml(ev.type)} ${index + 1}</span>` +
+          `<span class="evidence-type">${escapeHtml(typeLabel)} ${index + 1}</span>` +
           `<span><span class="evidence-label">${escapeHtml(ev.label)}</span>` +
           `<span class="evidence-quote">“${escapeHtml(ev.quote)}”</span>` +
+          metaHtml +
           `<a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener">来源 ↗</a></span>`;
         details.appendChild(item);
       });
@@ -295,7 +302,7 @@
     try {
       const [daysResponse, curatedResponse] = await Promise.all([
         fetch("data/days.json?v=4", { cache: "no-store" }),
-        fetch("data/echoes.json?v=5", { cache: "no-store" })
+        fetch("data/echoes.json?v=6", { cache: "no-store" })
       ]);
       if (!daysResponse.ok || !curatedResponse.ok) throw new Error("data load failed");
       daysData = await daysResponse.json();

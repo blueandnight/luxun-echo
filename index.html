@@ -7,8 +7,7 @@
   <title>鲁迅日记 · 知识回声</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=4">
-</head>
-<body>
+</head><body>
   <div class="grain" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -89,6 +88,11 @@
       </div>
       <p id="section-note" class="section-note"></p>
       <div id="echo-list" class="echo-list"></div>
+
+      <details class="api-trace">
+        <summary>知乎 API 使用说明</summary>
+        <p>能力：知乎搜索 API · 调用：官方 zhihu-cli · 5 次预生成查询，选取 8 条公开回答/文章 · 页面不实时请求 · Access Secret 仅保存在本地凭据管理器。</p>
+      </details>
     </section>
 
     <footer class="footer">
@@ -97,6 +101,6 @@
     </footer>
   </main>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

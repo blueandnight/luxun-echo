@@ -493,6 +493,12 @@ a { color: inherit; }
 }
 .evidence-type { color: var(--rust); }
 .evidence-label { color: var(--ink-soft); }
+.evidence-meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 8px;
+}
 .evidence-quote {
   display: block;
   margin-top: 2px;
@@ -518,6 +524,28 @@ a { color: inherit; }
   border-bottom: 1px solid transparent;
 }
 .zhihu-link:hover { color: var(--green); border-color: var(--green); }
+
+.api-trace {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.api-trace summary {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: .04em;
+  cursor: pointer;
+  list-style: none;
+}
+.api-trace summary::-webkit-details-marker { display: none; }
+.api-trace summary::before { content: "＋ "; color: var(--rust); }
+.api-trace[open] summary::before { content: "－ "; }
+.api-trace p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.75;
+}
 
 /* footer */
 .footer {
