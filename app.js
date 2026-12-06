@@ -239,14 +239,6 @@
         details.appendChild(item);
       });
       row.appendChild(details);
-
-      const zhihu = document.createElement("a");
-      zhihu.className = "zhihu-link";
-      zhihu.href = `https://www.zhihu.com/search?type=content&q=${encodeURIComponent(echo.zhihu_query)}`;
-      zhihu.target = "_blank";
-      zhihu.rel = "noopener";
-      zhihu.textContent = `知乎检索：${echo.zhihu_query} ↗`;
-      row.appendChild(zhihu);
       list.appendChild(row);
     });
   }
@@ -303,7 +295,7 @@
     try {
       const [daysResponse, curatedResponse] = await Promise.all([
         fetch("data/days.json?v=4", { cache: "no-store" }),
-        fetch("data/echoes.json?v=4", { cache: "no-store" })
+        fetch("data/echoes.json?v=5", { cache: "no-store" })
       ]);
       if (!daysResponse.ok || !curatedResponse.ok) throw new Error("data load failed");
       daysData = await daysResponse.json();
