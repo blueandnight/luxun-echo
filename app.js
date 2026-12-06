@@ -13,29 +13,15 @@
     .replaceAll('"', "&quot;");
 
   const formatDate = (iso) => iso.replaceAll("-", ".");
-  const formatChineseDate = (iso) => {
-    const [year, month, day] = iso.split("-").map(Number);
-    return `${year} 年 ${month} 月 ${day} 日`;
-  };
 
-  function evidenceUrl(id) {
+  function findEvidence(id) {
     for (const entry of data.dates) {
       for (const echo of entry.echoes) {
         const item = echo.evidence.find((ev) => ev.id === id);
-        if (item) return item.url;
+        if (item) return item;
       }
     }
-    return "";
-  }
-
-  function evidenceLabel(id) {
-    for (const entry of data.dates) {
-      for (const echo of entry.echoes) {
-        const item = echo.evidence.find((ev) => ev.id === id);
-        if (item) return item.label;
-      }
-    }
-    return "来源";
+    return null;
   }
 
   function renderDateList() {
@@ -48,10 +34,8 @@
       button.setAttribute("aria-current", index === current ? "true" : "false");
       const [year, month, day] = entry.date.split("-");
       button.innerHTML =
-        `<span class="d-day">${month}.${day}</span>` +
-        `<span><span class="d-label">${escapeHtml(entry.season.split(" · ")[0])}</span>` +
-        `<span class="d-sub">${year} · ${escapeHtml(entry.weekday)}</span></span>` +
-        `<span class="d-arrow">→</span>`;
+        `<span class="d-date">${month}.${day}</span>` +
+        `<span class="d-sub">${year} · ${escapeHtml(entry.season.split(" · ")[0])}</span>`;
       button.addEventListener("click", () => goTo(index));
       list.appendChild(button);
     });
@@ -87,103 +71,97 @@
     });
 
     const related = $("related-link");
-    const relatedIndex = data.dates.findIndex((item) => item.date === entry.related[0]?.date);
+    const relatedDate = entry.related[0]?.date;
+    const relatedIndex = data.dates.findIndex((item) => item.date === relatedDate);
     if (entry.related[0] && relatedIndex >= 0) {
-      related.textContent = `下一条：${entry.related[0].date} · ${entry.related[0].text}`;
+      related.textContent = `下一条：${relatedDate}`;
+      related.href = `#date=${relatedDate}`;
       related.onclick = (event) => {
         event.preventDefault();
         goTo(relatedIndex);
       };
     } else {
       related.textContent = "";
+      related.removeAttribute("href");
       related.onclick = null;
     }
 
-    renderEchoes(entry);
-    $("ask-answer").hidden = true;
-    $("ask-input").value = "";
     activeEntity = "";
+    renderEchoes(entry);
   }
 
   function renderEchoes(entry) {
     const list = $("echo-list");
     list.textContent = "";
-    const allEvidence = new Set();
-    entry.echoes.forEach((echo) => echo.evidence.forEach((ev) => allEvidence.add(ev.id)));
-    $("evidence-count").textContent = `${entry.echoes.length} 张回声 · ${allEvidence.size} 个证据来源`;
+    const evidence = new Set();
+    entry.echoes.forEach((echo) => echo.evidence.forEach((ev) => evidence.add(ev.id)));
+    $("evidence-count").textContent = `${evidence.size} 个来源`;
 
-    entry.echoes.forEach((echo, index) => {
-      const card = document.createElement("article");
-      card.className = "echo-card";
-      card.dataset.echo = echo.id;
-      card.dataset.entities = entry.entities
-        .filter((entity) => echo.evidence.some((ev) => ev.id === "diary-" + entry.date) || true)
-        .map((entity) => entity.name)
-        .join("|");
+    entry.echoes.forEach((echo) => {
+      const row = document.createElement("article");
+      row.className = "echo-row";
+      row.dataset.echo = echo.id;
 
-      const top = document.createElement("div");
-      top.className = "echo-top";
-      top.innerHTML = `<span class="echo-kind">${escapeHtml(echo.eyebrow)}</span><span class="echo-index">0${index + 1}</span>`;
-      card.appendChild(top);
+      const kind = document.createElement("span");
+      kind.className = "echo-kind";
+      kind.textContent = echo.eyebrow;
+      row.appendChild(kind);
 
       const heading = document.createElement("h3");
       heading.textContent = echo.title;
-      card.appendChild(heading);
+      row.appendChild(heading);
 
-      const lead = document.createElement("p");
-      lead.className = "echo-lead";
-      lead.textContent = echo.lead;
-      card.appendChild(lead);
-
-      const claimList = document.createElement("ul");
-      claimList.className = "claims";
-      echo.claims.forEach((claim) => {
-        const li = document.createElement("li");
-        li.className = "claim";
+      const claims = document.createElement("ul");
+      claims.className = "claims";
+      echo.claims.slice(0, 1).forEach((claim) => {
+        const item = document.createElement("li");
+        item.className = "claim";
         const text = document.createElement("span");
         text.textContent = claim.text;
-        li.appendChild(text);
+        item.appendChild(text);
         claim.evidence.forEach((evidenceId, citeIndex) => {
+          const ev = findEvidence(evidenceId);
+          if (!ev) return;
           const link = document.createElement("a");
           link.className = "cite";
-          link.href = evidenceUrl(evidenceId) || "#";
+          link.href = ev.url;
           link.target = "_blank";
           link.rel = "noopener";
           link.textContent = String(citeIndex + 1);
-          link.title = evidenceLabel(evidenceId);
-          link.setAttribute("aria-label", `证据：${evidenceLabel(evidenceId)}`);
-          li.appendChild(link);
+          link.title = ev.label;
+          link.setAttribute("aria-label", `证据：${ev.label}`);
+          item.appendChild(link);
         });
-        claimList.appendChild(li);
+        claims.appendChild(item);
       });
-      card.appendChild(claimList);
+      row.appendChild(claims);
 
       const details = document.createElement("details");
       details.className = "evidence-box";
       const summary = document.createElement("summary");
-      summary.textContent = `查看 ${echo.evidence.length} 条证据`;
+      summary.textContent = `证据 ${echo.evidence.length} 条`;
       details.appendChild(summary);
-      echo.evidence.forEach((ev, evIndex) => {
+      echo.evidence.forEach((ev, index) => {
         const item = document.createElement("div");
         item.className = "evidence-item";
         item.innerHTML =
-          `<span class="evidence-type">${escapeHtml(ev.type)} · ${evIndex + 1}</span>` +
+          `<span class="evidence-type">${escapeHtml(ev.type)} ${index + 1}</span>` +
           `<span><span class="evidence-label">${escapeHtml(ev.label)}</span>` +
           `<span class="evidence-quote">“${escapeHtml(ev.quote)}”</span>` +
-          `<a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener">打开来源 ↗</a></span>`;
+          `<a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener">来源 ↗</a></span>`;
         details.appendChild(item);
       });
-      card.appendChild(details);
+      row.appendChild(details);
 
       const zhihu = document.createElement("a");
       zhihu.className = "zhihu-link";
       zhihu.href = `https://www.zhihu.com/search?type=content&q=${encodeURIComponent(echo.zhihu_query)}`;
       zhihu.target = "_blank";
       zhihu.rel = "noopener";
-      zhihu.textContent = `继续去知乎检索「${echo.zhihu_query}」↗`;
-      card.appendChild(zhihu);
+      zhihu.textContent = `知乎检索：${echo.zhihu_query} ↗`;
+      row.appendChild(zhihu);
 
-      list.appendChild(card);
+      list.appendChild(row);
     });
   }
 
@@ -193,7 +171,7 @@
     history.replaceState(null, "", `#date=${data.dates[current].date}`);
     renderDateList();
     renderEntry();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("date-title").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function highlightEntity(name) {
@@ -201,68 +179,26 @@
     document.querySelectorAll(".entity-chip").forEach((chip) => {
       chip.classList.toggle("is-active", chip.dataset.entity === activeEntity);
     });
-    const cards = document.querySelectorAll(".echo-card");
-    cards.forEach((card) => card.classList.remove("is-highlight"));
+    document.querySelectorAll(".echo-row").forEach((row) => row.classList.remove("is-highlight"));
     if (!activeEntity) return;
 
     const entry = data.dates[current];
     const normalized = entry.entities.find((entity) => entity.name === activeEntity)?.normalized || activeEntity;
-    const matched = [...cards].filter((card) =>
-      card.textContent.includes(activeEntity) || card.textContent.includes(normalized)
+    const rows = [...document.querySelectorAll(".echo-row")].filter((row) =>
+      row.textContent.includes(activeEntity) || row.textContent.includes(normalized)
     );
-    matched.forEach((card) => card.classList.add("is-highlight"));
-    if (matched[0]) matched[0].scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  function answerQuestion(question) {
-    const entry = data.dates[current];
-    const trimmed = question.trim();
-    if (!trimmed) return;
-
-    const entity = entry.entities.find((item) =>
-      trimmed.toLowerCase().includes(item.name.toLowerCase()) ||
-      (item.normalized && trimmed.toLowerCase().includes(item.normalized.toLowerCase()))
-    );
-
-    const output = $("ask-answer");
-    output.hidden = false;
-
-    if (!entity) {
-      output.innerHTML =
-        `<strong>演示版没有收录这个实体。</strong> 当前只回答本页已出现的 ${entry.entities
-          .map((item) => escapeHtml(item.name))
-          .join("、")}。正式版会接入知乎搜索，并在找不到可靠材料时明确说“资料不足”。`;
-      return;
-    }
-
-    const echo = entry.echoes.find((item) =>
-      item.title.includes(entity.name) || item.lead.includes(entity.name) ||
-      (entity.normalized && (item.title.includes(entity.normalized) || item.lead.includes(entity.normalized)))
-    ) || entry.echoes[0];
-
-    const claims = echo.claims.slice(0, 2);
-    const claimHtml = claims.map((claim) => {
-      const cites = claim.evidence.map((id) => {
-        const label = evidenceLabel(id);
-        return `<a class="cite" href="${escapeHtml(evidenceUrl(id))}" target="_blank" rel="noopener" title="${escapeHtml(label)}">•</a>`;
-      }).join("");
-      return `<span>${escapeHtml(claim.text)}${cites}</span>`;
-    }).join("");
-
-    output.innerHTML =
-      `<strong>${escapeHtml(entity.name)}${entity.normalized && entity.normalized !== entity.name ? "（" + escapeHtml(entity.normalized) + "）" : ""}</strong>：` +
-      claimHtml +
-      `<br><span class="ask-meta">以上结论来自本页证据；演示版不生成未被证据支持的新事实。</span>`;
+    rows.forEach((row) => row.classList.add("is-highlight"));
+    if (rows[0]) rows[0].scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function copyCurrent() {
     const entry = data.dates[current];
     const url = `${location.origin}${location.pathname}#date=${entry.date}`;
+    const button = $("copy-link");
     const done = () => {
-      const button = $("copy-link");
       const old = button.textContent;
       button.textContent = "已复制";
-      setTimeout(() => { button.textContent = old; }, 1400);
+      setTimeout(() => { button.textContent = old; }, 1200);
     };
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url).then(done).catch(() => window.prompt("复制本页链接", url));
@@ -282,13 +218,9 @@
       renderDateList();
       renderEntry();
       $("copy-link").addEventListener("click", copyCurrent);
-      $("ask-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-        answerQuestion($("ask-input").value);
-      });
     } catch (error) {
       $("date-title").textContent = "载入失败";
-      $("entry-title").textContent = "请确认 data/echoes.json 与页面在同一目录下。";
+      $("entry-title").textContent = "请检查 data/echoes.json。";
       console.error(error);
     }
   }
