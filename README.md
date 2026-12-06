@@ -17,12 +17,6 @@
 
 <https://blueandnight.github.io/luxun-echo/demo/demo-3min.mp4>
 
-## 产品说明计划书
-
-- [PDF 版](docs/S3-PRODUCT-PLAN.pdf)
-- [DOCX 版](docs/S3-PRODUCT-PLAN.docx)
-- [Markdown 源文件](docs/S3-PRODUCT-PLAN.md)
-
 ## 当前 Demo 范围
 
 - 时间边界：**1926-12-06 至 1927-12-31**，共 **391 天**
