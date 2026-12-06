@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="鲁迅日记知识回声：1926.12.06—1927.12.31，一条日记里的一个人、一本书、一件事。">
+  <title>鲁迅日记 · 知识回声</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark">回</span>
+      <span class="brand-name">鲁迅日记 · 知识回声</span>
+      <span class="brand-sub">ECHOES OF A DIARY</span>
+    </a>
+    <div class="topbar-right">
+      <span class="range-chip">1926.12.06 — 1927.12.31</span>
+      <a class="text-link" href="#method">方法与边界</a>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <aside class="timeline" aria-label="精选日期">
+      <div class="timeline-head">
+        <span class="kicker">TIME WINDOW</span>
+        <h2>一年，五个切片</h2>
+        <p>从厦门到上海。先选一天，再沿着人名、书名和事件往下走。</p>
+      </div>
+      <nav id="date-list" class="date-list"></nav>
+      <div class="timeline-note">
+        <span class="dot"></span>
+        <p>产品边界：1926.12.06—1927.12.31<br>当前为 5 个精选日期的预生成 Demo。</p>
+      </div>
+    </aside>
+
+    <section class="reader" aria-live="polite">
+      <div class="reader-meta">
+        <span id="season" class="season"></span>
+        <span class="meta-rule"></span>
+        <span id="weekday" class="weekday"></span>
+      </div>
+      <h1 id="date-title" class="date-title"></h1>
+      <p id="entry-title" class="entry-title"></p>
+
+      <article class="diary-card">
+        <div class="diary-card-head">
+          <span class="kicker">DIARY / 原文</span>
+          <a id="source-link" class="source-link" target="_blank" rel="noopener">馆方原页 ↗</a>
+        </div>
+        <blockquote id="original-text" class="original-text"></blockquote>
+        <div class="diary-card-foot">
+          <span id="source-label"></span>
+          <span id="source-record"></span>
+        </div>
+      </article>
+
+      <div class="entities-block">
+        <div class="section-label">从原文出发</div>
+        <div id="entity-list" class="entity-list"></div>
+      </div>
+
+      <div class="reader-bottom">
+        <a id="related-link" class="related-link" href="#"></a>
+        <button id="copy-link" class="quiet-button" type="button">复制本页</button>
+      </div>
+    </section>
+
+    <section class="echo-panel" aria-label="知识回声">
+      <div class="echo-head">
+        <div>
+          <span class="kicker">ECHO / 回声</span>
+          <h2>把陌生名字，放回它的时代</h2>
+        </div>
+        <span id="evidence-count" class="evidence-count"></span>
+      </div>
+
+      <div class="demo-note">
+        <strong>演示范围</strong>
+        <span>5 个精选日期 · 预生成知识回声 · 每条事实性结论附证据</span>
+      </div>
+
+      <div id="echo-list" class="echo-list"></div>
+
+      <form id="ask-form" class="ask-card">
+        <label for="ask-input">继续问一句</label>
+        <div class="ask-row">
+          <input id="ask-input" type="text" placeholder="例如：景宋是谁？" autocomplete="off">
+          <button type="submit">回声</button>
+        </div>
+        <p id="ask-answer" class="ask-answer" hidden></p>
+        <p class="ask-hint">演示版只回答本页已收录的实体；正式版接入知乎检索后开放自由提问。</p>
+      </form>
+
+      <div id="method" class="method-card">
+        <span class="kicker">METHOD / 边界</span>
+        <h3>不把“不知道”包装成“知道”</h3>
+        <p>本页把“日记原文”和“解释”分开：原文来自馆方公开页面；人物、作品的历史背景另有参考来源；AI/整理者无法从原文推出的内容，不写进结论。</p>
+        <p>演示版使用预生成内容，正式版将增加知乎搜索、直答 Agent 与引用校验。知乎回答只作为社区材料，不替代原始文献。</p>
+        <div class="method-links">
+          <a href="https://hackathon-s3.event.zhihu.com/" target="_blank" rel="noopener">知乎黑客松 S3 ↗</a>
+          <a href="https://github.com/blueandnight/luxun-diary" target="_blank" rel="noopener">数据来源与说明 ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>鲁迅日记 · 知识回声</span>
+    <span>非官方 · 仅作阅读与研究 · 精选 Demo</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
