@@ -172,7 +172,7 @@
       empty.innerHTML =
         '<span class="echo-kind">NO SELECTED ECHO</span>' +
         '<h3>本日暂未整理精选回声</h3>' +
-        '<p>391 天原文和实体线索都可以浏览；目前只有 5 个日期提供经过证据校验的精选知识回声。</p>' +
+        '<p>391 天原文和实体线索都可以浏览；目前只有 5 个日期提供经过证据校验的精选回声。</p>' +
         '<p class="empty-hint">精选日期：' +
         curatedData.dates.map((entry) => `<button type="button" class="inline-date" data-date="${entry.date}">${formatDate(entry.date)}</button>`).join("、") +
         "</p>";
@@ -302,7 +302,7 @@
     try {
       const [daysResponse, curatedResponse] = await Promise.all([
         fetch("data/days.json?v=4", { cache: "no-store" }),
-        fetch("data/echoes.json?v=7", { cache: "no-store" })
+        fetch("data/echoes.json?v=8", { cache: "no-store" })
       ]);
       if (!daysResponse.ok || !curatedResponse.ok) throw new Error("data load failed");
       daysData = await daysResponse.json();
