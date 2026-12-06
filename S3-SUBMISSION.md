@@ -8,6 +8,10 @@
 
 把一条鲁迅日记里的陌生名字，变成一条有证据、可继续追问的知识回声。
 
+## 演示视频
+
+<https://blueandnight.github.io/luxun-echo/demo/demo-3min.mp4>
+
 ## 3 分钟路演结构
 
 1. **问题**（30 秒）
