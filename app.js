@@ -242,7 +242,7 @@
           `<span><span class="evidence-label">${escapeHtml(ev.label)}</span>` +
           `<span class="evidence-quote">“${escapeHtml(ev.quote)}”</span>` +
           metaHtml +
-          `<a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener">来源 ↗</a></span>`;
+          `<a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener noreferrer">来源 ↗</a></span>`;
         details.appendChild(item);
       });
       row.appendChild(details);
@@ -302,7 +302,7 @@
     try {
       const [daysResponse, curatedResponse] = await Promise.all([
         fetch("data/days.json?v=4", { cache: "no-store" }),
-        fetch("data/echoes.json?v=6", { cache: "no-store" })
+        fetch("data/echoes.json?v=7", { cache: "no-store" })
       ]);
       if (!daysResponse.ok || !curatedResponse.ok) throw new Error("data load failed");
       daysData = await daysResponse.json();
