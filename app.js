@@ -2,8 +2,12 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  let data = null;
-  let current = 0;
+  let daysData = null;
+  let curatedData = null;
+  let days = [];
+  let byDate = new Map();
+  let curatedByDate = new Map();
+  let currentDate = "";
   let activeEntity = "";
 
   const escapeHtml = (value) => String(value)
@@ -13,9 +17,14 @@
     .replaceAll('"', "&quot;");
 
   const formatDate = (iso) => iso.replaceAll("-", ".");
+  const monthKey = (iso) => iso.slice(0, 7);
+  const monthLabel = (key) => {
+    const [year, month] = key.split("-");
+    return `${year} 年 ${Number(month)} 月`;
+  };
 
-  function findEvidence(id) {
-    for (const entry of data.dates) {
+  function evidenceOf(id) {
+    for (const entry of curatedData.dates) {
       for (const echo of entry.echoes) {
         const item = echo.evidence.find((ev) => ev.id === id);
         if (item) return item;
@@ -24,89 +33,168 @@
     return null;
   }
 
-  function renderDateList() {
-    const list = $("date-list");
-    list.textContent = "";
-    data.dates.forEach((entry, index) => {
+  function renderMonthOptions() {
+    const select = $("month-select");
+    select.textContent = "";
+    const months = [...new Set(days.map((day) => monthKey(day.date)))];
+    months.forEach((key) => {
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = monthLabel(key);
+      select.appendChild(option);
+    });
+    select.addEventListener("change", () => {
+      const first = days.find((day) => day.date.startsWith(select.value));
+      if (first) showDate(first.date);
+    });
+  }
+
+  function renderCalendar() {
+    const calendar = $("calendar");
+    calendar.textContent = "";
+    const key = monthKey(currentDate);
+    const first = new Date(`${key}-01T00:00:00`);
+    const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const leading = (first.getDay() + 6) % 7;
+
+    ["一", "二", "三", "四", "五", "六", "日"].forEach((label) => {
+      const cell = document.createElement("div");
+      cell.className = "cal-week";
+      cell.textContent = label;
+      calendar.appendChild(cell);
+    });
+
+    for (let i = 0; i < leading; i += 1) {
+      const empty = document.createElement("span");
+      empty.className = "cal-cell is-empty";
+      calendar.appendChild(empty);
+    }
+
+    for (let number = 1; number <= daysInMonth; number += 1) {
+      const date = `${key}-${String(number).padStart(2, "0")}`;
+      const day = byDate.get(date);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "date-button" + (index === current ? " is-active" : "");
-      button.setAttribute("aria-current", index === current ? "true" : "false");
-      const [year, month, day] = entry.date.split("-");
-      button.innerHTML =
-        `<span class="d-date">${month}.${day}</span>` +
-        `<span class="d-sub">${year} · ${escapeHtml(entry.season.split(" · ")[0])}</span>`;
-      button.addEventListener("click", () => goTo(index));
+      button.className = "cal-cell";
+      button.textContent = String(number);
+      if (!day) {
+        button.classList.add("is-empty");
+      } else {
+        if (day.has_echo) button.classList.add("has-echo");
+        if (date === currentDate) button.classList.add("is-active");
+        button.title = day.has_echo ? "精选回声日期" : "原文日期";
+        button.addEventListener("click", () => showDate(date));
+      }
+      calendar.appendChild(button);
+    }
+  }
+
+  function renderCurated() {
+    const list = $("curated-list");
+    list.textContent = "";
+    curatedData.dates.forEach((entry) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "curated-chip" + (entry.date === currentDate ? " is-active" : "");
+      button.textContent = formatDate(entry.date);
+      button.addEventListener("click", () => showDate(entry.date));
       list.appendChild(button);
     });
   }
 
-  function renderEntry() {
-    const entry = data.dates[current];
-    $("season").textContent = entry.season;
-    $("weekday").textContent = entry.weekday;
-    $("date-title").textContent = formatDate(entry.date);
-    $("entry-title").textContent = entry.title;
-    $("original-text").textContent = entry.original_text;
-    $("source-link").href = entry.source.url;
-    $("source-label").textContent = entry.source.label;
-    $("source-record").textContent = `馆方记录 ${entry.source.record_id} · ${entry.source.citation}`;
+  function renderDay() {
+    const day = byDate.get(currentDate);
+    const index = days.findIndex((item) => item.date === currentDate);
+    const curated = curatedByDate.get(currentDate);
+
+    $("season").textContent = `第 ${index + 1} / ${days.length} 天`;
+    $("weekday").textContent = day.weekday || "";
+    $("date-title").textContent = formatDate(day.date);
+    $("entry-title").textContent = curated ? curated.title : "本日原文";
+    $("original-text").textContent = day.original_text;
+    $("source-link").href = day.source.url;
+    $("source-label").textContent = day.source.label;
+    $("source-record").textContent = `馆方记录 ${day.source.record_id || "—"} · ${day.source.citation}`;
 
     const entityList = $("entity-list");
     entityList.textContent = "";
-    entry.entities.forEach((entity) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "entity-chip";
-      button.dataset.entity = entity.name;
-      button.innerHTML =
-        `<span class="e-type">${escapeHtml(entity.type)}</span>` +
-        `<span>${escapeHtml(entity.name)}</span>` +
-        (entity.normalized && entity.normalized !== entity.name
-          ? `<span class="e-type">→ ${escapeHtml(entity.normalized)}</span>`
-          : "");
-      button.title = entity.note || "";
-      button.addEventListener("click", () => highlightEntity(entity.name));
-      entityList.appendChild(button);
-    });
+    if (!day.entities.length) {
+      const empty = document.createElement("span");
+      empty.className = "entity-empty";
+      empty.textContent = "未识别到人物或作品";
+      entityList.appendChild(empty);
+    } else {
+      day.entities.forEach((entity) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "entity-chip";
+        button.dataset.entity = entity.name;
+        button.innerHTML = `<span class="e-type">${escapeHtml(entity.type)}</span>${escapeHtml(entity.name)}`;
+        button.addEventListener("click", () => highlightEntity(entity.name));
+        entityList.appendChild(button);
+      });
+    }
 
+    const nextIndex = index + 1;
     const related = $("related-link");
-    const relatedDate = entry.related[0]?.date;
-    const relatedIndex = data.dates.findIndex((item) => item.date === relatedDate);
-    if (entry.related[0] && relatedIndex >= 0) {
-      related.textContent = `下一条：${relatedDate}`;
-      related.href = `#date=${relatedDate}`;
+    if (nextIndex < days.length) {
+      const next = days[nextIndex];
+      related.textContent = `下一天：${formatDate(next.date)}`;
+      related.href = `#date=${next.date}`;
       related.onclick = (event) => {
         event.preventDefault();
-        goTo(relatedIndex);
+        showDate(next.date, true);
       };
     } else {
-      related.textContent = "";
+      related.textContent = "已到最后一天";
       related.removeAttribute("href");
       related.onclick = null;
     }
 
     activeEntity = "";
-    renderEchoes(entry);
+    renderEchoes(day, curated);
+    renderCalendar();
+    renderCurated();
+    $("month-select").value = monthKey(currentDate);
   }
 
-  function renderEchoes(entry) {
+  function renderEchoes(day, curated) {
     const list = $("echo-list");
     list.textContent = "";
-    const evidence = new Set();
-    entry.echoes.forEach((echo) => echo.evidence.forEach((ev) => evidence.add(ev.id)));
-    $("evidence-count").textContent = `${evidence.size} 个来源`;
+    const count = $("evidence-count");
+    const note = $("section-note");
 
-    entry.echoes.forEach((echo) => {
+    if (!curated) {
+      count.textContent = "原文日条";
+      note.textContent = "本日原文已收录；精选回声尚未整理。";
+      const empty = document.createElement("article");
+      empty.className = "echo-empty";
+      empty.innerHTML =
+        '<span class="echo-kind">NO SELECTED ECHO</span>' +
+        '<h3>本日暂未整理精选回声</h3>' +
+        '<p>391 天原文和实体线索都可以浏览；目前只有 5 个日期提供经过证据校验的精选知识回声。</p>' +
+        '<p class="empty-hint">精选日期：' +
+        curatedData.dates.map((entry) => `<button type="button" class="inline-date" data-date="${entry.date}">${formatDate(entry.date)}</button>`).join("、") +
+        "</p>";
+      empty.querySelectorAll(".inline-date").forEach((button) => {
+        button.addEventListener("click", () => showDate(button.dataset.date, true));
+      });
+      list.appendChild(empty);
+      return;
+    }
+
+    const evidence = new Set();
+    curated.echoes.forEach((echo) => echo.evidence.forEach((ev) => evidence.add(ev.id)));
+    count.textContent = `${evidence.size} 个来源`;
+    note.textContent = "点开“证据”可查看来源。";
+
+    curated.echoes.forEach((echo) => {
       const row = document.createElement("article");
       row.className = "echo-row";
-      row.dataset.echo = echo.id;
-
       const kind = document.createElement("span");
       kind.className = "echo-kind";
       kind.textContent = echo.eyebrow;
       row.appendChild(kind);
-
       const heading = document.createElement("h3");
       heading.textContent = echo.title;
       row.appendChild(heading);
@@ -120,7 +208,7 @@
         text.textContent = claim.text;
         item.appendChild(text);
         claim.evidence.forEach((evidenceId, citeIndex) => {
-          const ev = findEvidence(evidenceId);
+          const ev = evidenceOf(evidenceId);
           if (!ev) return;
           const link = document.createElement("a");
           link.className = "cite";
@@ -129,7 +217,6 @@
           link.rel = "noopener";
           link.textContent = String(citeIndex + 1);
           link.title = ev.label;
-          link.setAttribute("aria-label", `证据：${ev.label}`);
           item.appendChild(link);
         });
         claims.appendChild(item);
@@ -160,18 +247,29 @@
       zhihu.rel = "noopener";
       zhihu.textContent = `知乎检索：${echo.zhihu_query} ↗`;
       row.appendChild(zhihu);
-
       list.appendChild(row);
     });
   }
 
-  function goTo(index) {
-    if (!data || index < 0 || index >= data.dates.length) return;
-    current = index;
-    history.replaceState(null, "", `#date=${data.dates[current].date}`);
-    renderDateList();
-    renderEntry();
-    $("date-title").scrollIntoView({ behavior: "smooth", block: "start" });
+  function showDate(date, scroll) {
+    if (!date || !byDate.has(date)) return;
+    currentDate = date;
+    const index = days.findIndex((item) => item.date === date);
+    history.replaceState(null, "", `#date=${date}`);
+    renderDay();
+    if (scroll) {
+      $("date-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function stepMonth(delta) {
+    const select = $("month-select");
+    const options = [...select.options];
+    const next = options.findIndex((option) => option.value === select.value) + delta;
+    if (next < 0 || next >= options.length) return;
+    select.value = options[next].value;
+    const first = days.find((day) => day.date.startsWith(select.value));
+    if (first) showDate(first.date);
   }
 
   function highlightEntity(name) {
@@ -181,19 +279,13 @@
     });
     document.querySelectorAll(".echo-row").forEach((row) => row.classList.remove("is-highlight"));
     if (!activeEntity) return;
-
-    const entry = data.dates[current];
-    const normalized = entry.entities.find((entity) => entity.name === activeEntity)?.normalized || activeEntity;
-    const rows = [...document.querySelectorAll(".echo-row")].filter((row) =>
-      row.textContent.includes(activeEntity) || row.textContent.includes(normalized)
-    );
+    const rows = [...document.querySelectorAll(".echo-row")].filter((row) => row.textContent.includes(activeEntity));
     rows.forEach((row) => row.classList.add("is-highlight"));
     if (rows[0]) rows[0].scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function copyCurrent() {
-    const entry = data.dates[current];
-    const url = `${location.origin}${location.pathname}#date=${entry.date}`;
+    const url = `${location.origin}${location.pathname}#date=${currentDate}`;
     const button = $("copy-link");
     const done = () => {
       const old = button.textContent;
@@ -209,18 +301,26 @@
 
   async function init() {
     try {
-      const response = await fetch("data/echoes.json?v=3", { cache: "no-store" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      data = await response.json();
+      const [daysResponse, curatedResponse] = await Promise.all([
+        fetch("data/days.json?v=4", { cache: "no-store" }),
+        fetch("data/echoes.json?v=4", { cache: "no-store" })
+      ]);
+      if (!daysResponse.ok || !curatedResponse.ok) throw new Error("data load failed");
+      daysData = await daysResponse.json();
+      curatedData = await curatedResponse.json();
+      days = daysData.days;
+      days.forEach((day) => byDate.set(day.date, day));
+      curatedData.dates.forEach((entry) => curatedByDate.set(entry.date, entry));
       const hashDate = new URLSearchParams(location.hash.slice(1)).get("date");
-      const found = data.dates.findIndex((entry) => entry.date === hashDate);
-      current = found >= 0 ? found : 0;
-      renderDateList();
-      renderEntry();
+      currentDate = byDate.has(hashDate) ? hashDate : days[0].date;
+      renderMonthOptions();
+      renderDay();
+      $("prev-month").addEventListener("click", () => stepMonth(-1));
+      $("next-month").addEventListener("click", () => stepMonth(1));
       $("copy-link").addEventListener("click", copyCurrent);
     } catch (error) {
       $("date-title").textContent = "载入失败";
-      $("entry-title").textContent = "请检查 data/echoes.json。";
+      $("entry-title").textContent = "请检查 data/days.json。";
       console.error(error);
     }
   }
