@@ -432,23 +432,23 @@ a { color: inherit; }
 }
 .zhihu-link:hover { color: var(--green); border-color: var(--green); }
 
-/* method / footer */
-.method {
-  margin-top: 30px;
-  padding-top: 14px;
+/* footer */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 12px;
   border-top: 1px solid var(--line-strong);
   color: var(--muted);
   font-size: 9px;
-  line-height: 1.8;
 }
-.method p { margin: 0 0 7px; }
-.method strong { color: var(--ink-soft); font-weight: 600; }
-.method-links { display: flex; flex-wrap: wrap; gap: 14px; }
-.method-links a {
+.footer a {
   color: var(--green);
   text-decoration: none;
   border-bottom: 1px solid rgba(47,75,63,.28);
 }
+.footer a:hover { border-color: var(--green); }
 
 @media (max-width: 700px) {
   .topbar { padding: 10px 14px; gap: 10px; }

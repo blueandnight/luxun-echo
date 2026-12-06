@@ -209,7 +209,7 @@
 
   async function init() {
     try {
-      const response = await fetch("data/echoes.json", { cache: "no-store" });
+      const response = await fetch("data/echoes.json?v=3", { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       data = await response.json();
       const hashDate = new URLSearchParams(location.hash.slice(1)).get("date");
